@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murmur — Simple, Private Headphone Control for Android</title>
+  <meta name="description" content="Control Noise Cancelling, Ambient Sound, EQ, and battery on Sony, Bose, Soundcore, Galaxy Buds, and AirPods — 100% offline with zero accounts, ads, or tracking." />
+  <meta property="og:title" content="Murmur — Headphone Control for Android" />
+  <meta property="og:description" content="A fast, strictly offline companion app for your wireless headphones. Download the signed APK in one tap." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aussie-app-studio.github.io/Murmur-Headphone-Control/" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F2F4F7;
+      --card: #FFFFFF;
+      --recessed: #E9EDF2;
+      --elevated: #E2E7EE;
+      --text: #111418;
+      --muted: #5B6470;
+      --border: rgba(0, 0, 0, 0.08);
+      --accent: #0D8A7E;
+      --accent-hover: #0A6F65;
+      --accent-soft: rgba(13, 138, 126, 0.12);
+      --accent-ink: #FFFFFF;
+      --amber: #C86827;
+      --amber-soft: rgba(200, 104, 39, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171C;
+        --card: #1F242D;
+        --recessed: #181C23;
+        --elevated: #2A313D;
+        --text: #F2F5F8;
+        --muted: #A4AEBC;
+        --border: rgba(255, 255, 255, 0.12);
+        --accent: #2CB5A6;
+        --accent-hover: #3BC7B8;
+        --accent-soft: rgba(44, 181, 166, 0.16);
+        --accent-ink: #04211E;
+        --amber: #E0884B;
+        --amber-soft: rgba(224, 136, 75, 0.15);
+      }
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #F2F4F7;
+      --card: #FFFFFF;
+      --recessed: #E9EDF2;
+      --elevated: #E2E7EE;
+      --text: #111418;
+      --muted: #5B6470;
+      --border: rgba(0, 0, 0, 0.08);
+      --accent: #0D8A7E;
+      --accent-hover: #0A6F65;
+      --accent-soft: rgba(13, 138, 126, 0.12);
+      --accent-ink: #FFFFFF;
+      --amber: #C86827;
+      --amber-soft: rgba(200, 104, 39, 0.12);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14171C;
+      --card: #1F242D;
+      --recessed: #181C23;
+      --elevated: #2A313D;
+      --text: #F2F5F8;
+      --muted: #A4AEBC;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #2CB5A6;
+      --accent-hover: #3BC7B8;
+      --accent-soft: rgba(44, 181, 166, 0.16);
+      --accent-ink: #04211E;
+      --amber: #E0884B;
+      --amber-soft: rgba(224, 136, 75, 0.15);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 16px 64px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .topbar-brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .topbar-links a:hover { color: var(--accent); }
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .hero {
+      padding: 32px 28px;
+    }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .hero-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 640px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+    .pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .pill-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 1rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 8px 20px rgba(13, 138, 126, 0.24);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--recessed);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 18px;
+      font-weight: 600;
+    }
+    .btn-secondary:hover { background: var(--elevated); }
+    .cta-note {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.32rem;
+      letter-spacing: -0.015em;
+    }
+    p { color: var(--muted); margin-top: 0; }
+    strong { color: var(--text); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .step {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+    .step h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .step p { margin: 0; font-size: 0.93rem; }
+    .tip-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+    }
+    .feature {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .feature h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+    .feature p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .brand-box {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .brand-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+    .brand-box p {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+    details {
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    details:first-of-type { border-top: none; padding-top: 4px; }
+    details:last-of-type { padding-bottom: 0; }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin: 10px 0 0;
+      font-size: 0.94rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.87rem;
+      margin-top: 26px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .disclaimer {
+      font-size: 0.8rem;
+      margin-top: 10px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="./icon.svg" alt="" />
+        <span>Murmur</span>
+      </div>
+      <div class="topbar-links">
+        <a href="#install">How to Install</a>
+        <a href="#headphones">Supported Headphones</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <button class="theme-btn" id="themeToggle" type="button">Toggle Theme</button>
+      </div>
+    </header>
+
+    <section class="card hero">
+      <div class="hero-head">
+        <img class="hero-icon" src="./icon.svg" alt="Murmur app icon" />
+        <div>
+          <h1>Murmur — Headphone Control</h1>
+          <p class="subtitle">
+            A clean, fast, <strong>100% offline</strong> Android app for your wireless headphones.
+            Control Noise Cancelling, EQ, and battery without accounts, ads, or bloat.
+          </p>
+        </div>
+      </div>
+
+      <div class="badges">
+        <span class="pill">100% Offline · Zero Internet Access</span>
+        <span class="pill">No Sign-In or Ads</span>
+        <span class="pill">Android 12+</span>
+        <span class="pill pill-amber" id="apkSizePill">Signed APK · v1.0.0 · 3.1 MB</span>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Aussie-App-Studio/Murmur-Headphone-Control/releases/download/v1.0.0/Murmur-v1.0.0.apk">
+          Download Murmur for Android (APK)
+        </a>
+        <a class="btn btn-secondary" href="./privacy-policy.html">Privacy Policy</a>
+        <a class="btn btn-secondary" href="https://github.com/Aussie-App-Studio/Murmur-Headphone-Control">View on GitHub</a>
+      </div>
+      <p class="cta-note">
+        Version 1.0.0 &middot; 3.1 MB Signed APK (<code>Murmur-v1.0.0.apk</code>) &middot; Direct download from GitHub Releases
+      </p>
+    </section>
+
+    <section class="card" id="install">
+      <h2>How to Install on Your Phone (Takes 1 Minute)</h2>
+      <p>
+        Before you start, make sure your headphones are already paired in your phone's Bluetooth settings.
+      </p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Tap Download</h3>
+          <p>Tap the green <strong>Download Murmur for Android</strong> button above on your phone to save <strong>Murmur-v1.0.0.apk</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Allow the install</h3>
+          <p>Open the downloaded file from your browser bar or the <strong>Files</strong> app. If Android says <em>"not allowed to install unknown apps"</em>, tap <strong>Settings</strong>, switch on <strong>Allow from this source</strong>, and go back.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Open &amp; connect</h3>
+          <p>Tap <strong>Install</strong>, open <strong>Murmur</strong>, and allow <strong>Nearby devices</strong> when asked. Your connected headphones will show up right away.</p>
+        </div>
+      </div>
+      <div class="tip-box">
+        <strong>Why does Android ask to allow unknown apps?</strong> Android shows that warning for every app downloaded outside the Google Play Store. Murmur has <strong>zero internet permission</strong> built into the app itself and never touches your headphone firmware.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>What You Can Do with Murmur</h2>
+      <div class="features-grid">
+        <div class="feature">
+          <h3>Noise Control &amp; Quick Scenes</h3>
+          <p>Switch cleanly between Noise Cancelling, Ambient Sound (20-step slider + Focus on Voice), and Off, plus one-tap presets for Street, Office, and Conversation.</p>
+        </div>
+        <div class="feature">
+          <h3>Studio EQ &amp; Clear Bass</h3>
+          <p>Tune your sound with a 5-, 8-, or 10-band Equalizer (matching your headphone model), Clear Bass, saved custom profiles, and DSEE Extreme.</p>
+        </div>
+        <div class="feature">
+          <h3>Honest Battery Estimates</h3>
+          <p>Check live battery (including left, right, and case for earbuds) and see real remaining listening hours learned from your own headphones.</p>
+        </div>
+        <div class="feature">
+          <h3>Settings Vault &amp; Offline Tweaks</h3>
+          <p>Save your favourite setup, restore it in one tap (or export/import a local backup file), and queue changes even while your headphones are switched off.</p>
+        </div>
+        <div class="feature">
+          <h3>Home Screen Widget &amp; Quick Tile</h3>
+          <p>Toggle Noise Cancelling directly from your Android home screen widget or Quick Settings panel without opening the full app.</p>
+        </div>
+        <div class="feature">
+          <h3>Strictly Offline &amp; Private</h3>
+          <p>Zero internet permission, no sign-in screens, no pop-up surveys, no analytics, and no firmware updates that could interrupt your listening.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="headphones">
+      <h2>Supported Headphones</h2>
+      <p>
+        Murmur automatically adapts its controls to the features your headphones support:
+      </p>
+      <div class="brands-grid">
+        <div class="brand-box">
+          <h3>Sony (Full Native Control)</h3>
+          <p>WH-1000XM6, XM5, XM4, XM3, XM2, MDR-1000X, WF-1000XM5, XM4, XM3, ULT WEAR, LinkBuds S &amp; Fit, WH-CH720N, WH-CH520, WH-XB910N / XB900N, WH-H900N, WF-C700N / C710N, WF-C500 / C510, WI-1000X / XM2.</p>
+        </div>
+        <div class="brand-box">
+          <h3>Bose</h3>
+          <p>QuietComfort Ultra, QuietComfort Ultra Earbuds, QuietComfort 45, QuietComfort 35, Noise Cancelling Headphones 700.</p>
+        </div>
+        <div class="brand-box">
+          <h3>Anker Soundcore</h3>
+          <p>Space Q45, Space One, Life Q30, Life Q35, Liberty 4, Space A40.</p>
+        </div>
+        <div class="brand-box">
+          <h3>Samsung Galaxy Buds</h3>
+          <p>Galaxy Buds2 Pro, Buds2, Buds Pro, Buds FE, Buds Live, Buds+.</p>
+        </div>
+        <div class="brand-box">
+          <h3>Apple AirPods</h3>
+          <p>AirPods Max, AirPods Pro (1 / 2 / 3), AirPods (3 / 4).</p>
+        </div>
+        <div class="brand-box">
+          <h3>Other Bluetooth Headphones</h3>
+          <p>Works with standard Bluetooth headphones for live connection status and battery tracking.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Common Questions</h2>
+      <details>
+        <summary>Is it safe to install Murmur from this page?</summary>
+        <p>Yes. The APK is signed by Aussie App Studio and built directly from the open repository. Murmur explicitly removes internet permissions at build time, so it cannot send data anywhere.</p>
+      </details>
+      <details>
+        <summary>Do I have to uninstall my manufacturer's app first?</summary>
+        <p>No, though for Sony, Bose, and Soundcore headphones only one companion app should actively talk to the headphones' settings channel at a time. Closing the official app in your recent apps is enough.</p>
+      </details>
+      <details>
+        <summary>Can Murmur update or brick my headphone firmware?</summary>
+        <p>No. Murmur intentionally never flashes or alters headphone firmware — it only toggles everyday audio and comfort settings.</p>
+      </details>
+      <details>
+        <summary>Why does Murmur ask for "Nearby devices" permission?</summary>
+        <p>Android 12 and newer group Bluetooth headphone connections under <strong>Nearby devices</strong>. Murmur does <strong>not</strong> ask for Location permission.</p>
+      </details>
+    </section>
+
+    <footer>
+      <a href="./privacy-policy.html">Privacy Policy</a> &middot;
+      <a href="https://github.com/Aussie-App-Studio/Murmur-Headphone-Control/releases/latest">Latest Release</a> &middot;
+      <a href="https://github.com/Aussie-App-Studio/Murmur-Headphone-Control">Source on GitHub</a> &middot;
+      <a href="mailto:aussieappstudio@gmail.com">aussieappstudio@gmail.com</a>
+      <p class="disclaimer">
+        Built by Aussie App Studio. Independent companion app — not affiliated with Sony, Bose, Anker/Soundcore, Samsung, or Apple.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      var root = document.documentElement;
+      btn.addEventListener('click', function () {
+        var current = root.getAttribute('data-theme');
+        if (!current) {
+          current = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+      });
+    })();
+  </script>
+</body>
+</html>
